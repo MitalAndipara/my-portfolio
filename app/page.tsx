@@ -64,7 +64,7 @@ export default function Home() {
           </h1>
 
           <p className="text-xl text-gray-600 max-w-2xl mb-8 leading-relaxed animate-fade-in-up delay-100">
-            I'm a Full-Stack Developer with 2+ years of experience specializing in building robust web applications using MongoDB, Express, React, and Node.js.
+            I'm a Full-Stack Developer with 3 years of experience specializing in building robust web applications using MongoDB, Express, React, and Node.js.
           </p>
 
           <div className="flex space-x-4 animate-fade-in-up delay-200">
@@ -184,21 +184,29 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 gap-16">
-            {/* Project 1: Digital Artist */}
+            {/* Project 1: Safely Sentinel */}
             <div className="bg-white/40 backdrop-blur-xl p-8 rounded-3xl border border-white/30 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2 group cursor-pointer flex flex-col md:flex-row gap-10 items-center reveal hover-glow">
               <div className="space-y-4 flex-1">
                 <div className="flex flex-wrap gap-2">
-                  <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">React.js</span>
                   <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Next.js</span>
-                  <span className="text-xs font-semibold text-green-600 bg-green-50 px-3 py-1 rounded-full">Node.js</span>
-                  <span className="text-xs font-semibold text-purple-600 bg-purple-50 px-3 py-1 rounded-full">Blockchain</span>
+                  <span className="text-xs font-semibold text-sky-600 bg-sky-50 px-3 py-1 rounded-full">React Native</span>
+                  <span className="text-xs font-semibold text-gray-700 bg-gray-100 px-3 py-1 rounded-full">Express.js</span>
+                  <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-3 py-1 rounded-full">PostgreSQL</span>
+                  <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">AI</span>
                 </div>
-                <h3 className="text-3xl font-bold group-hover:text-blue-600 transition-colors">Digital Artist</h3>
-                <p className="text-sm text-gray-500 font-medium">Role: Frontend Developer</p>
-                <p className="text-gray-600 leading-relaxed">Developed a platform allowing artists to log in, upload artwork for sale, and participate in blockchain-secured auctions. Implemented features enabling business users to create events, invite artists, and manage notifications for auctions and events.</p>
+                <h3 className="text-3xl font-bold group-hover:text-blue-600 transition-colors">Safely Sentinel</h3>
+                <p className="text-sm text-gray-500 font-medium">Role: Full Stack Developer (Frontend & Backend)</p>
+                <ul className="text-gray-600 leading-relaxed text-sm space-y-2 list-disc pl-4">
+                  <li>Developed subscription purchase, automatic renewal, and add-on purchase workflows using Stripe.</li>
+                  <li>Implemented AI-based safety inspection and automated scoring logic using manual and AI-generated answers.</li>
+                  <li>Developed equipment, company, customer, and inspection report management features.</li>
+                  <li>Implemented token-based subscription plans, scan allocation, and billing management.</li>
+                  <li>Developed PDF report generation and sharing functionality.</li>
+                  <li>Built admin features for managing inspection questions, scoring criteria, and equipment.</li>
+                </ul>
               </div>
               <div className="w-full md:w-1/2 h-64 md:h-80 rounded-2xl overflow-hidden flex items-center justify-center bg-gray-50 group-hover:scale-[1.02] transition-transform duration-500 flex-shrink-0 shadow-inner">
-                <img src="/digital_artist.png" alt="Digital Artist" className="w-full h-full object-cover" />
+                <img src="/safely-sentinel.png" alt="Safely Sentinel" className="w-full h-full object-cover" />
               </div>
             </div>
 
@@ -271,7 +279,7 @@ export default function Home() {
                   <a href="https://www.logisticinfotech.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-medium">Logistic Infotech Pvt Ltd</a>
                   <p className="text-gray-500 text-sm mt-0.5">Rajkot, India</p>
                 </div>
-                <span className="text-sm font-semibold text-green-600 bg-green-50 px-3 py-1 rounded-full w-fit">Current</span>
+                <span className="text-sm font-semibold text-green-600 bg-green-50 px-3 py-1 rounded-full w-fit">Dec/2023 - Present</span>
               </div>
               <p className="text-gray-600 mt-3 text-sm">Working as a Full-Stack Developer on MERN stack projects. Started with a 6-month internship and continued as a full-time engineer.</p>
             </div>
