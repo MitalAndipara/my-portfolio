@@ -241,24 +241,83 @@ function AnimatedCounter({ target, suffix }: { target: number; suffix: string })
 
 export default function Home() {
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const cursorPillRef = useRef<HTMLDivElement>(null);
   const [loaderStage, setLoaderStage] = useState<"visible" | "exiting" | "done">("visible");
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState("");
   const [heroReady, setHeroReady] = useState(false);
 
-  // Smooth cursor-follow spotlight via CSS variables (no re-renders)
+  // Soft dot trail, click ripple & contextual "View ↗" pill (keeps native cursor visible)
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+    if (prefersReduced || !isFinePointer) return;
+
+    const wrapper = wrapperRef.current;
+    const pill = cursorPillRef.current;
+    const trailColors = ["#2563EB", "#6366F1", "#10B981", "#0EA5E9"];
+    let lastX = -100;
+    let lastY = -100;
+    let colorIdx = 0;
 
     const handlePointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" || !wrapperRef.current) return;
-      wrapperRef.current.style.setProperty("--mx", `${e.clientX}px`);
-      wrapperRef.current.style.setProperty("--my", `${e.clientY}px`);
+      if (e.pointerType !== "mouse") return;
+      const x = e.clientX;
+      const y = e.clientY;
+
+      if (wrapper) {
+        wrapper.style.setProperty("--mx", `${x}px`);
+        wrapper.style.setProperty("--my", `${y}px`);
+      }
+
+      if (pill) {
+        const el = e.target instanceof HTMLElement ? e.target : null;
+        const onProject = Boolean(el?.closest("#projects article a"));
+        pill.style.transform = `translate3d(${x + 16}px, ${y + 18}px, 0)`;
+        pill.classList.toggle("is-visible", onProject);
+      }
+
+      const dist = Math.hypot(x - lastX, y - lastY);
+      if (dist >= 14) {
+        lastX = x;
+        lastY = y;
+        const dot = document.createElement("span");
+        const size = 6 + (colorIdx % 3) * 2;
+        dot.className = "cursor-trail-dot";
+        dot.style.left = `${x}px`;
+        dot.style.top = `${y}px`;
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.background = trailColors[colorIdx % trailColors.length];
+        colorIdx += 1;
+        document.body.appendChild(dot);
+        window.setTimeout(() => dot.remove(), 680);
+      }
+    };
+
+    const handlePointerLeave = () => {
+      pill?.classList.remove("is-visible");
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const ripple = document.createElement("span");
+      ripple.className = "custom-cursor-ripple";
+      ripple.style.left = `${e.clientX}px`;
+      ripple.style.top = `${e.clientY}px`;
+      document.body.appendChild(ripple);
+      window.setTimeout(() => ripple.remove(), 550);
     };
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
-    return () => window.removeEventListener("pointermove", handlePointerMove);
+    document.addEventListener("pointerleave", handlePointerLeave);
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      document.removeEventListener("pointerleave", handlePointerLeave);
+      window.removeEventListener("pointerdown", handlePointerDown);
+    };
   }, []);
 
   // Initial brief splash loader
@@ -333,11 +392,14 @@ export default function Home() {
 
   return (
     <div ref={wrapperRef} className="min-h-screen bg-[#F8F9FA] text-[#0F172A] font-sans overflow-clip relative">
-      {/* Interactive Cursor-Follow Ambient Spotlight */}
+      {/* Interactive Cursor-Follow Ambient Spotlight & Project Hover Pill */}
       <div
         aria-hidden="true"
         className="cursor-glow fixed inset-0 z-30 pointer-events-none hidden md:block"
       />
+      <div ref={cursorPillRef} aria-hidden="true" className="cursor-view-pill hidden md:block">
+        View ↗
+      </div>
       {/* Intro Loading Splash */}
       {loaderStage !== "done" && (
         <div
@@ -936,8 +998,8 @@ export default function Home() {
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         aria-label="Back to top"
         className={`fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-white/90 backdrop-blur-md shadow-lg border border-gray-200/80 flex items-center justify-center text-[#0F172A] hover:bg-[#0F172A] hover:text-white transition-all duration-300 cursor-pointer ${scrollProgress > 12
-            ? "opacity-100 translate-y-0 scale-100"
-            : "opacity-0 translate-y-4 scale-90 pointer-events-none"
+          ? "opacity-100 translate-y-0 scale-100"
+          : "opacity-0 translate-y-4 scale-90 pointer-events-none"
           }`}
       >
         <svg
