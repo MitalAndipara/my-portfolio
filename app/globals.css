@@ -336,6 +336,108 @@ body {
 .stagger-3 { transition-delay: 0.18s; }
 .stagger-4 { transition-delay: 0.24s; }
 
+/* Education & Achievement Animations */
+@keyframes trophyWobble {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  20% {
+    transform: rotate(-10deg) scale(1.08);
+  }
+  40% {
+    transform: rotate(8deg) scale(1.08);
+  }
+  60% {
+    transform: rotate(-4deg) scale(1.03);
+  }
+  80% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.animate-trophy-wobble {
+  display: inline-block;
+  transform-origin: center bottom;
+  animation: trophyWobble 3.2s ease-in-out infinite;
+}
+
+@keyframes goldShimmer {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  45%, 100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.gold-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.gold-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.72) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  animation: goldShimmer 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes sparkle {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(90deg);
+  }
+}
+
+.animate-sparkle {
+  animation: sparkle 2.6s ease-in-out infinite;
+}
+
+@keyframes timelineTravel {
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.animate-timeline-travel {
+  animation: timelineTravel 3.8s ease-in-out infinite;
+}
+
+/* Gold card hover glow */
+.hover-gold-glow {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease;
+}
+
+.hover-gold-glow:hover {
+  box-shadow: 0 20px 38px -12px rgba(217, 119, 6, 0.24), 0 4px 16px -4px rgba(15, 23, 42, 0.08);
+  border-color: rgba(251, 191, 36, 0.65);
+}
+
 /* Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -350,10 +452,17 @@ body {
   .animate-spin-slow,
   .animate-pulse-ring,
   .animate-bounce,
+  .animate-trophy-wobble,
+  .animate-sparkle,
+  .animate-timeline-travel,
   .glow-bg,
   .glow-bg-alt,
   .hero-gradient-text {
     animation: none !important;
+  }
+
+  .gold-shimmer::after {
+    display: none !important;
   }
 
   .loader-splash {
