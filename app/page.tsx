@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const navItems = [
   { id: "about", label: "About" },
@@ -166,11 +166,100 @@ const experienceHighlights = [
   "Collaborate with frontend, backend, and mobile development teams to deliver application features.",
 ];
 
+const marqueeTech = [
+  "Node.js",
+  "Express.js",
+  "React.js",
+  "Next.js",
+  "NestJS",
+  "TypeScript",
+  "PostgreSQL",
+  "MongoDB",
+  "MySQL",
+  "Stripe",
+  "Apple StoreKit",
+  "Socket.IO",
+  "AI APIs",
+  "AWS S3",
+  "Tailwind CSS",
+];
+
+const keyMetrics = [
+  { target: 3, suffix: "+", label: "Years Experience" },
+  { target: 4, suffix: "+", label: "Production Projects" },
+  { target: 9, suffix: "", label: "Core Skill Areas" },
+  { target: 1, suffix: "st", label: "University Rank (MCA)" },
+];
+
+function AnimatedCounter({ target, suffix }: { target: number; suffix: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frameId = 0;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting) return;
+        observer.disconnect();
+
+        const duration = prefersReduced ? 0 : 950;
+        const start = performance.now();
+
+        const tick = (now: number) => {
+          const progress = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          setValue(Math.round(eased * target));
+          if (progress < 1) {
+            frameId = window.requestAnimationFrame(tick);
+          }
+        };
+
+        frameId = window.requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 }
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [target]);
+
+  return (
+    <span ref={ref} className="tabular-nums">
+      {value}
+      {suffix}
+    </span>
+  );
+}
+
 export default function Home() {
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const [loaderStage, setLoaderStage] = useState<"visible" | "exiting" | "done">("visible");
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState("");
   const [heroReady, setHeroReady] = useState(false);
+
+  // Smooth cursor-follow spotlight via CSS variables (no re-renders)
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !wrapperRef.current) return;
+      wrapperRef.current.style.setProperty("--mx", `${e.clientX}px`);
+      wrapperRef.current.style.setProperty("--my", `${e.clientY}px`);
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    return () => window.removeEventListener("pointermove", handlePointerMove);
+  }, []);
 
   // Initial brief splash loader
   useEffect(() => {
@@ -243,7 +332,12 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#0F172A] font-sans overflow-clip relative">
+    <div ref={wrapperRef} className="min-h-screen bg-[#F8F9FA] text-[#0F172A] font-sans overflow-clip relative">
+      {/* Interactive Cursor-Follow Ambient Spotlight */}
+      <div
+        aria-hidden="true"
+        className="cursor-glow fixed inset-0 z-30 pointer-events-none hidden md:block"
+      />
       {/* Intro Loading Splash */}
       {loaderStage !== "done" && (
         <div
@@ -428,11 +522,30 @@ export default function Home() {
         </a>
       </main>
 
+      {/* Infinite Tech Marquee Ribbon */}
+      <div className="marquee-wrap relative border-y border-gray-200/70 bg-white/80 backdrop-blur-sm py-4 overflow-hidden">
+        <div className="absolute left-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
+        <div className="absolute right-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
+        <div className="marquee-track flex items-center gap-10">
+          {[...marqueeTech, ...marqueeTech].map((tech, idx) => (
+            <span
+              key={`${tech}-${idx}`}
+              className="inline-flex items-center gap-3 text-sm font-semibold tracking-tight text-gray-500 hover:text-[#0F172A] transition-colors whitespace-nowrap"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 opacity-75" />
+              <span>{tech}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
       {/* About Section */}
-      <section id="about" className="py-24 bg-white relative reveal">
-        <div className="max-w-3xl mx-auto px-6 text-center space-y-6">
+      <section id="about" className="py-24 bg-white relative overflow-clip reveal">
+        <div className="absolute inset-0 bg-line-grid [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)] pointer-events-none opacity-65" />
+        <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-80 h-80 bg-blue-100/35 rounded-full blur-3xl pointer-events-none animate-float-slow" />
+        <div className="max-w-4xl mx-auto px-6 text-center space-y-6 relative z-10">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight">About Me</h2>
-          <p className="text-gray-600 text-lg leading-relaxed">
+          <p className="text-gray-600 text-lg leading-relaxed max-w-3xl mx-auto">
             Focused on building reliable, scalable end-to-end applications — from designing RESTful APIs and databases to crafting responsive Next.js interfaces. My work emphasizes payment systems, real-time notifications, and AI &amp; third-party API integrations.
           </p>
           <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2 text-sm font-medium text-gray-500">
@@ -448,12 +561,31 @@ export default function Home() {
             <span>•</span>
             <span>Based in Rajkot, India</span>
           </div>
+
+          {/* Animated Key Metrics */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-8">
+            {keyMetrics.map((metric, idx) => (
+              <div
+                key={metric.label}
+                style={{ transitionDelay: `${idx * 80}ms` }}
+                className="reveal-scale bg-[#F8F9FA]/85 backdrop-blur-sm border border-gray-100 rounded-2xl p-5 shadow-sm hover:-translate-y-1 hover-glow"
+              >
+                <div className="text-3xl sm:text-4xl font-extrabold tracking-tight hero-gradient-text">
+                  <AnimatedCounter target={metric.target} suffix={metric.suffix} />
+                </div>
+                <div className="text-xs font-medium text-gray-500 mt-1.5">{metric.label}</div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Technical Skills Section */}
-      <section id="skills" className="py-24 bg-[#F8F9FA] relative">
-        <div className="max-w-6xl mx-auto px-6">
+      <section id="skills" className="py-24 bg-[#F8F9FA] relative overflow-clip">
+        <div className="absolute inset-0 bg-dot-grid [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)] pointer-events-none opacity-45" />
+        <div className="absolute -top-10 right-[-100px] w-72 h-72 bg-indigo-200/30 rounded-full blur-3xl pointer-events-none animate-drift-slow" />
+        <div className="absolute bottom-[-40px] left-[-100px] w-72 h-72 bg-emerald-200/25 rounded-full blur-3xl pointer-events-none animate-float-slow" />
+        <div className="max-w-6xl mx-auto px-6 relative z-10">
           <div className="text-center mb-12 reveal">
             <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">Technical Skills</h2>
             <p className="text-gray-600">Core technologies and capabilities organized by area of expertise.</p>
@@ -491,8 +623,11 @@ export default function Home() {
       </section>
 
       {/* Projects Section */}
-      <section id="projects" className="py-24 bg-white relative">
-        <div className="max-w-6xl mx-auto px-6">
+      <section id="projects" className="py-24 bg-white relative overflow-clip">
+        <div className="absolute inset-0 bg-aurora-mesh pointer-events-none" />
+        <div className="absolute top-24 left-[-120px] w-80 h-80 bg-violet-200/25 rounded-full blur-3xl pointer-events-none animate-drift" />
+        <div className="absolute bottom-24 right-[-120px] w-80 h-80 bg-sky-200/25 rounded-full blur-3xl pointer-events-none animate-drift-reverse" />
+        <div className="max-w-6xl mx-auto px-6 relative z-10">
           <div className="flex justify-between items-end mb-12 reveal">
             <div>
               <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">Selected Work</h2>
@@ -505,91 +640,93 @@ export default function Home() {
               projects.map((project, idx) => (
                 <article
                   key={project.title}
-                  className={`${idx % 2 === 0 ? "reveal-left" : "reveal-right"
-                    } bg-white/60 backdrop-blur-xl p-8 rounded-3xl border border-gray-100 shadow-sm hover:-translate-y-2 group flex flex-col md:flex-row gap-10 items-center hover-glow`}
+                  className={`${idx % 2 === 0 ? "reveal-left" : "reveal-right"} ${project.featured ? "border-beam shadow-md" : "border border-gray-100 rounded-3xl shadow-sm"
+                    } hover:-translate-y-2 group transition-all duration-500`}
                 >
-                  {project.imageFirst && (
-                    <a
-                      href={project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="relative w-full md:w-1/2 h-64 md:h-80 rounded-2xl overflow-hidden flex items-center justify-center bg-gray-50 flex-shrink-0 shadow-inner"
-                    >
-                      <img
-                        src={project.image}
-                        alt={project.title}
-                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    </a>
-                  )}
+                  <div className="bg-white/95 backdrop-blur-xl p-8 rounded-[22px] flex flex-col md:flex-row gap-10 items-center hover-glow">
+                    {project.imageFirst && (
+                      <a
+                        href={project.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="relative w-full md:w-1/2 h-64 md:h-80 rounded-2xl overflow-hidden flex items-center justify-center bg-gray-50 flex-shrink-0 shadow-inner"
+                      >
+                        <img
+                          src={project.image}
+                          alt={project.title}
+                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                      </a>
+                    )}
 
-                  <div className="space-y-4 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {project.featured && (
-                        <span className="text-xs font-bold text-white bg-gradient-to-r from-[#0F172A] to-blue-700 px-3 py-1 rounded-full shadow-sm">
-                          Featured Project
-                        </span>
-                      )}
-                      {project.technologies.map((tech) => (
-                        <span
-                          key={tech.name}
-                          className={`text-xs font-semibold px-3 py-1 rounded-full transition-transform duration-200 hover:scale-105 ${tech.className}`}
+                    <div className="space-y-4 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {project.featured && (
+                          <span className="text-xs font-bold text-white bg-gradient-to-r from-[#0F172A] to-blue-700 px-3 py-1 rounded-full shadow-sm">
+                            Featured Project
+                          </span>
+                        )}
+                        {project.technologies.map((tech) => (
+                          <span
+                            key={tech.name}
+                            className={`text-xs font-semibold px-3 py-1 rounded-full transition-transform duration-200 hover:scale-105 ${tech.className}`}
+                          >
+                            {tech.name}
+                          </span>
+                        ))}
+                      </div>
+                      <h3 className="text-3xl font-bold">
+                        <a
+                          href={project.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 hover:text-blue-600 transition-colors"
                         >
-                          {tech.name}
-                        </span>
-                      ))}
+                          <span>{project.title}</span>
+                          <span
+                            className="text-xl text-gray-400 group-hover:text-blue-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                            aria-hidden="true"
+                          >
+                            ↗
+                          </span>
+                        </a>
+                      </h3>
+                      <p className="text-sm text-gray-500 font-medium">Role: {project.role}</p>
+                      <ul className="text-gray-600 leading-relaxed text-sm space-y-2 list-disc pl-5">
+                        {project.highlights.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                      <div className="pt-2">
+                        <a
+                          href={project.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-shine inline-flex items-center gap-1.5 text-sm font-medium text-[#0F172A] bg-white border border-gray-200 px-4 py-2 rounded-full hover:bg-black hover:text-white hover:border-black transition-all shadow-sm hover:scale-105"
+                        >
+                          <span>Visit live site</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      </div>
                     </div>
-                    <h3 className="text-3xl font-bold">
+
+                    {!project.imageFirst && (
                       <a
                         href={project.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 hover:text-blue-600 transition-colors"
+                        className="relative w-full md:w-1/2 h-64 md:h-80 rounded-2xl overflow-hidden flex items-center justify-center bg-gray-50 flex-shrink-0 shadow-inner"
                       >
-                        <span>{project.title}</span>
-                        <span
-                          className="text-xl text-gray-400 group-hover:text-blue-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
-                          aria-hidden="true"
-                        >
-                          ↗
-                        </span>
+                        <img
+                          src={project.image}
+                          alt={project.title}
+                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                       </a>
-                    </h3>
-                    <p className="text-sm text-gray-500 font-medium">Role: {project.role}</p>
-                    <ul className="text-gray-600 leading-relaxed text-sm space-y-2 list-disc pl-5">
-                      {project.highlights.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                    <div className="pt-2">
-                      <a
-                        href={project.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-shine inline-flex items-center gap-1.5 text-sm font-medium text-[#0F172A] bg-white border border-gray-200 px-4 py-2 rounded-full hover:bg-black hover:text-white hover:border-black transition-all shadow-sm hover:scale-105"
-                      >
-                        <span>Visit live site</span>
-                        <span aria-hidden="true">↗</span>
-                      </a>
-                    </div>
+                    )}
                   </div>
-
-                  {!project.imageFirst && (
-                    <a
-                      href={project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="relative w-full md:w-1/2 h-64 md:h-80 rounded-2xl overflow-hidden flex items-center justify-center bg-gray-50 flex-shrink-0 shadow-inner"
-                    >
-                      <img
-                        src={project.image}
-                        alt={project.title}
-                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    </a>
-                  )}
                 </article>
               ))
             }
@@ -598,8 +735,11 @@ export default function Home() {
       </section>
 
       {/* Experience Section */}
-      <section id="experience" className="py-24 bg-[#F8F9FA] relative">
-        <div className="max-w-6xl mx-auto px-6">
+      <section id="experience" className="py-24 bg-[#F8F9FA] relative overflow-clip">
+        <div className="absolute inset-0 bg-line-grid [mask-image:radial-gradient(ellipse_at_center,black_25%,transparent_75%)] pointer-events-none opacity-65" />
+        <div className="absolute top-10 right-[-80px] w-72 h-72 bg-emerald-200/25 rounded-full blur-3xl pointer-events-none animate-float-slow" />
+        <div className="absolute bottom-10 left-[-80px] w-64 h-64 bg-blue-200/25 rounded-full blur-3xl pointer-events-none animate-drift-slow" />
+        <div className="max-w-6xl mx-auto px-6 relative z-10">
           <div className="text-center mb-12 reveal">
             <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">Work Experience</h2>
             <p className="text-gray-600">My professional journey.</p>
@@ -643,142 +783,197 @@ export default function Home() {
       </section>
 
       {/* Education Section */}
-          <section id="education" className="py-24 bg-white relative overflow-clip">
-            {/* Soft ambient gold & indigo glows behind Education */}
-            <div className="absolute top-12 right-[-120px] w-72 h-72 rounded-full bg-amber-200/20 blur-3xl pointer-events-none animate-float-slow" />
-            <div className="absolute bottom-8 left-[-100px] w-64 h-64 rounded-full bg-indigo-200/20 blur-3xl pointer-events-none animate-drift-slow" />
+      <section id="education" className="py-24 bg-white relative overflow-clip">
+        {/* Background Grid, Rotating Golden Sunburst & Ambient Bokeh */}
+        <div className="absolute inset-0 bg-line-grid [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_80%)] pointer-events-none opacity-60" />
+        <div className="absolute top-12 right-[-120px] w-80 h-80 rounded-full bg-amber-200/20 blur-3xl pointer-events-none animate-float-slow" />
+        <div className="absolute bottom-8 left-[-100px] w-72 h-72 rounded-full bg-indigo-200/25 blur-3xl pointer-events-none animate-drift-slow" />
+        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+          <span className="bokeh-dot absolute bottom-16 left-[12%] w-3 h-3 rounded-full bg-amber-300/60 blur-[1px]" style={{ animationDelay: "0s" }} />
+          <span className="bokeh-dot absolute bottom-24 left-[28%] w-2 h-2 rounded-full bg-indigo-300/60" style={{ animationDelay: "1.4s" }} />
+          <span className="bokeh-dot absolute bottom-12 left-[52%] w-2.5 h-2.5 rounded-full bg-yellow-300/65 blur-[1px]" style={{ animationDelay: "2.8s" }} />
+          <span className="bokeh-dot absolute bottom-20 left-[74%] w-3 h-3 rounded-full bg-amber-200/70 blur-[1px]" style={{ animationDelay: "0.8s" }} />
+          <span className="bokeh-dot absolute bottom-28 left-[88%] w-2 h-2 rounded-full bg-blue-300/60" style={{ animationDelay: "3.5s" }} />
+        </div>
 
-            <div className="max-w-6xl mx-auto px-6 relative z-10">
-              <div className="text-center mb-12 reveal">
-                <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">Education &amp; Achievement</h2>
-                <p className="text-gray-600">My academic background and recognition.</p>
+        <div className="max-w-6xl mx-auto px-6 relative z-10">
+          <div className="text-center mb-12 reveal">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">Education &amp; Achievement</h2>
+            <p className="text-gray-600">My academic background and recognition.</p>
+          </div>
+
+          <div className="max-w-3xl mx-auto relative pl-8 sm:pl-10 space-y-8">
+            {/* Animated Timeline Track */}
+            <div className="absolute left-3 sm:left-4 top-2 bottom-2 w-[2px] bg-gradient-to-b from-amber-400 via-indigo-400 to-gray-200/30 rounded-full overflow-hidden">
+              <span className="absolute left-0 right-0 h-14 bg-gradient-to-b from-transparent via-amber-300 to-transparent animate-timeline-travel" />
+            </div>
+
+            {/* Degree 1: MCA + Gold Medal Achievement */}
+            <div className="relative reveal-left stagger-1 group">
+              {/* Pulsing gold timeline node */}
+              <span className="absolute -left-[25px] sm:-left-[29px] top-8 flex h-3.5 w-3.5 z-20">
+                <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-amber-400" />
+                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-amber-500 border-2 border-white shadow" />
+              </span>
+
+              <div className="border-beam-gold shadow-sm hover:-translate-y-1.5 hover-gold-glow">
+                <div className="relative bg-gradient-to-br from-white via-white to-amber-50/60 backdrop-blur-sm p-6 sm:p-7 rounded-[14.5px] overflow-hidden">
+                  {/* Top animated accent bar */}
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-yellow-500 to-indigo-500 opacity-70 group-hover:opacity-100 transition-opacity duration-300" />
+                  {/* Soft breathing gold halo */}
+                  <div className="absolute -top-10 -right-10 w-36 h-36 bg-amber-300/25 rounded-full blur-2xl pointer-events-none animate-float-slow" />
+                  {/* Subtle floating sparkles */}
+                  <span aria-hidden="true" className="absolute top-4 right-5 text-amber-400 text-xs animate-sparkle">✦</span>
+                  <span aria-hidden="true" className="absolute bottom-5 right-7 text-yellow-500 text-[10px] animate-sparkle delay-300">✦</span>
+
+                  <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start gap-4">
+                    <div className="flex items-start gap-3.5">
+                      <div className="w-11 h-11 rounded-xl bg-amber-100/80 border border-amber-200/70 flex items-center justify-center text-xl flex-shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                        <span aria-hidden="true">🎓</span>
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold group-hover:text-amber-700 transition-colors">
+                          Master of Computer Applications (MCA)
+                        </h3>
+                        <p className="text-gray-600 text-sm sm:text-base">
+                          Department of Computer Science, Saurashtra University, Rajkot
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-sm font-semibold text-amber-800 bg-amber-100/70 border border-amber-200/70 px-3 py-1 rounded-full w-fit flex-shrink-0">
+                      2022 – 2024
+                    </span>
+                  </div>
+
+                  <p className="relative z-10 text-gray-500 mt-3 text-sm sm:pl-[58px]">
+                    Focused on advanced computer science subjects and software development.
+                  </p>
+
+                  <div className="relative z-10 mt-4 sm:pl-[58px]">
+                    <div className="gold-shimmer inline-flex items-center gap-2 bg-gradient-to-r from-amber-50 via-yellow-100/90 to-amber-50 border border-amber-300/80 text-amber-800 font-semibold text-sm px-4 py-2 rounded-full shadow-sm transition-transform duration-300 group-hover:scale-[1.03]">
+                      <span className="animate-trophy-wobble text-base" aria-hidden="true">🏆</span>
+                      <span>University First Rank – Gold Medalist</span>
+                    </div>
+                  </div>
+                </div>
               </div>
+            </div>
 
-              <div className="max-w-3xl mx-auto relative pl-8 sm:pl-10 space-y-8">
-                {/* Animated Timeline Track */}
-                <div className="absolute left-3 sm:left-4 top-2 bottom-2 w-[2px] bg-gradient-to-b from-amber-400 via-indigo-400 to-gray-200/30 rounded-full overflow-hidden">
-                  <span className="absolute left-0 right-0 h-14 bg-gradient-to-b from-transparent via-amber-300 to-transparent animate-timeline-travel" />
+            {/* Degree 2: BCA */}
+            <div className="relative reveal-right stagger-2 group">
+              <span className="absolute -left-[24px] sm:-left-[28px] top-8 h-3 w-3 rounded-full bg-indigo-500 border-2 border-white shadow transition-transform duration-300 group-hover:scale-125 z-20" />
+
+              <div className="relative bg-white/85 backdrop-blur-sm p-6 sm:p-7 rounded-2xl border border-gray-100 shadow-sm hover:-translate-y-1.5 hover-glow overflow-hidden">
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-400 via-blue-500 to-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-xl flex-shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+                      <span aria-hidden="true">📘</span>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold group-hover:text-indigo-700 transition-colors">
+                        Bachelor of Computer Applications (BCA)
+                      </h3>
+                      <p className="text-gray-600 text-sm sm:text-base">
+                        Kanasagara College, Saurashtra University
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-sm font-semibold text-gray-600 bg-gray-100 px-3 py-1 rounded-full w-fit flex-shrink-0">
+                    2018 – 2021
+                  </span>
                 </div>
 
-                      {/* Degree 1: MCA + Gold Medal Achievement */}
-                      <div className="relative reveal-left stagger-1 group">
-                        {/* Pulsing gold timeline node */}
-                        <span className="absolute -left-[25px] sm:-left-[29px] top-8 flex h-3.5 w-3.5 z-20">
-                          <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-amber-400" />
-                          <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-amber-500 border-2 border-white shadow" />
-                        </span>
+                <p className="text-gray-500 mt-3 text-sm sm:pl-[58px]">
+                  Laid the foundation for software development and web technologies.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-                        <div className="relative bg-gradient-to-br from-white via-white to-amber-50/50 backdrop-blur-sm p-6 sm:p-7 rounded-2xl border border-amber-100/90 shadow-sm hover:-translate-y-1.5 hover-gold-glow overflow-hidden">
-                          {/* Top animated accent bar */}
-                          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-yellow-500 to-indigo-500 opacity-70 group-hover:opacity-100 transition-opacity duration-300" />
-                          {/* Soft breathing gold halo */}
-                          <div className="absolute -top-10 -right-10 w-36 h-36 bg-amber-300/25 rounded-full blur-2xl pointer-events-none animate-float-slow" />
-                          {/* Subtle floating sparkles */}
-                          <span aria-hidden="true" className="absolute top-4 right-5 text-amber-400 text-xs animate-sparkle">✦</span>
-                          <span aria-hidden="true" className="absolute bottom-5 right-7 text-yellow-500 text-[10px] animate-sparkle delay-300">✦</span>
+      {/* Footer */}
+      <footer id="contact" className="bg-[#0F172A] text-white py-16 relative overflow-hidden">
+        <div className="absolute -top-24 right-0 w-96 h-96 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none animate-drift-slow"></div>
+        <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center space-y-8 md:space-y-0 relative z-10 reveal">
+          <div className="text-center md:text-left">
+            <div className="text-2xl font-bold tracking-tighter mb-2">
+              MITAL<span className="text-blue-400">.</span>
+            </div>
+            <p className="text-gray-400 text-sm">Rajkot, Gujarat, India</p>
+            <p className="text-gray-500 text-xs mt-1">© 2026 Mital Andipara. All rights reserved.</p>
+          </div>
+          <div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-2 text-sm text-gray-300">
+            <a
+              href="https://www.linkedin.com/in/mital-andipara-07877a236"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+            >
+              LinkedIn
+            </a>
+            <a
+              href="mailto:mitalandipara09@gmail.com"
+              className="hover:text-white transition-colors"
+            >
+              mitalandipara09@gmail.com
+            </a>
+          </div>
+          <a
+            href="mailto:mitalandipara09@gmail.com"
+            className="btn-shine bg-white text-black px-6 py-3 rounded-full text-sm font-medium hover:bg-gray-100 transition-all hover:scale-105 shadow-md"
+          >
+            Get in touch
+          </a>
+        </div>
+      </footer>
 
-                          <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start gap-4">
-                            <div className="flex items-start gap-3.5">
-                              <div className="w-11 h-11 rounded-xl bg-amber-100/80 border border-amber-200/70 flex items-center justify-center text-xl flex-shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-                                <span aria-hidden="true">🎓</span>
-                              </div>
-                              <div>
-                                <h3 className="text-xl font-bold group-hover:text-amber-700 transition-colors">
-                                  Master of Computer Applications (MCA)
-                                </h3>
-                                <p className="text-gray-600 text-sm sm:text-base">
-                                  Department of Computer Science, Saurashtra University, Rajkot
-                                </p>
-                              </div>
-                            </div>
-                            <span className="text-sm font-semibold text-amber-800 bg-amber-100/70 border border-amber-200/70 px-3 py-1 rounded-full w-fit flex-shrink-0">
-                              2022 – 2024
-                            </span>
-                          </div>
-
-                          <p className="relative z-10 text-gray-500 mt-3 text-sm sm:pl-[58px]">
-                            Focused on advanced computer science subjects and software development.
-                          </p>
-
-                          <div className="relative z-10 mt-4 sm:pl-[58px]">
-                            <div className="gold-shimmer inline-flex items-center gap-2 bg-gradient-to-r from-amber-50 via-yellow-100/90 to-amber-50 border border-amber-300/80 text-amber-800 font-semibold text-sm px-4 py-2 rounded-full shadow-sm transition-transform duration-300 group-hover:scale-[1.03]">
-                              <span className="animate-trophy-wobble text-base" aria-hidden="true">🏆</span>
-                              <span>University First Rank – Gold Medalist</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Degree 2: BCA */}
-                        <div className="relative reveal-right stagger-2 group">
-                          <span className="absolute -left-[24px] sm:-left-[28px] top-8 h-3 w-3 rounded-full bg-indigo-500 border-2 border-white shadow transition-transform duration-300 group-hover:scale-125 z-20" />
-
-                          <div className="relative bg-white/85 backdrop-blur-sm p-6 sm:p-7 rounded-2xl border border-gray-100 shadow-sm hover:-translate-y-1.5 hover-glow overflow-hidden">
-                            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-400 via-blue-500 to-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                            <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-                                <div className="flex items-start gap-3.5">
-                                  <div className="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-xl flex-shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
-                                    <span aria-hidden="true">📘</span>
-                                  </div>
-                                  <div>
-                                    <h3 className="text-xl font-bold group-hover:text-indigo-700 transition-colors">
-                                      Bachelor of Computer Applications (BCA)
-                                    </h3>
-                                    <p className="text-gray-600 text-sm sm:text-base">
-                                      Kanasagara College, Saurashtra University
-                                    </p>
-                                  </div>
-                                </div>
-                                <span className="text-sm font-semibold text-gray-600 bg-gray-100 px-3 py-1 rounded-full w-fit flex-shrink-0">
-                                  2018 – 2021
-                                </span>
-                              </div>
-
-                              <p className="text-gray-500 mt-3 text-sm sm:pl-[58px]">
-                                Laid the foundation for software development and web technologies.
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </section>
-
-                    {/* Footer */}
-                    <footer id="contact" className="bg-[#0F172A] text-white py-16 relative overflow-hidden">
-                      <div className="absolute -top-24 right-0 w-96 h-96 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none animate-drift-slow"></div>
-                      <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center space-y-8 md:space-y-0 relative z-10 reveal">
-                        <div className="text-center md:text-left">
-                          <div className="text-2xl font-bold tracking-tighter mb-2">
-                            MITAL<span className="text-blue-400">.</span>
-                          </div>
-                          <p className="text-gray-400 text-sm">Rajkot, Gujarat, India</p>
-                          <p className="text-gray-500 text-xs mt-1">© 2026 Mital Andipara. All rights reserved.</p>
-                        </div>
-                        <div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-2 text-sm text-gray-300">
-                          <a
-                            href="https://www.linkedin.com/in/mital-andipara-07877a236"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hover:text-white transition-colors"
-                          >
-                            LinkedIn
-                          </a>
-                          <a
-                            href="mailto:mitalandipara09@gmail.com"
-                            className="hover:text-white transition-colors"
-                          >
-                            mitalandipara09@gmail.com
-                          </a>
-                        </div>
-                        <a
-                          href="mailto:mitalandipara09@gmail.com"
-                          className="btn-shine bg-white text-black px-6 py-3 rounded-full text-sm font-medium hover:bg-gray-100 transition-all hover:scale-105 shadow-md"
-                        >
-                          Get in touch
-                        </a>
-                      </div>
-                    </footer>
-                  </div>
-                  );
+      {/* Floating Back-to-Top Button with Scroll Progress Ring */}
+      <button
+        type="button"
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        aria-label="Back to top"
+        className={`fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-white/90 backdrop-blur-md shadow-lg border border-gray-200/80 flex items-center justify-center text-[#0F172A] hover:bg-[#0F172A] hover:text-white transition-all duration-300 cursor-pointer ${scrollProgress > 12
+            ? "opacity-100 translate-y-0 scale-100"
+            : "opacity-0 translate-y-4 scale-90 pointer-events-none"
+          }`}
+      >
+        <svg
+          className="w-12 h-12 -rotate-90 absolute inset-0"
+          viewBox="0 0 48 48"
+          aria-hidden="true"
+        >
+          <circle
+            cx="24"
+            cy="24"
+            r="21"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            className="text-gray-200/70"
+          />
+          <circle
+            cx="24"
+            cy="24"
+            r="21"
+            fill="none"
+            stroke="url(#scrollRingGrad)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeDasharray={2 * Math.PI * 21}
+            strokeDashoffset={2 * Math.PI * 21 * (1 - scrollProgress / 100)}
+          />
+          <defs>
+            <linearGradient id="scrollRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#2563EB" />
+              <stop offset="100%" stopColor="#10B981" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span className="relative text-sm font-bold" aria-hidden="true">↑</span>
+      </button>
+    </div>
+  );
 }
