@@ -243,7 +243,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#0F172A] font-sans overflow-x-clip relative">
+    <div className="min-h-screen bg-[#F8F9FA] text-[#0F172A] font-sans overflow-clip relative">
       {/* Intro Loading Splash */}
       {loaderStage !== "done" && (
         <div
@@ -268,7 +268,7 @@ export default function Home() {
           {/* Subtle Ambient Background Glows */}
           <div className="absolute top-[-120px] right-[-100px] w-[520px] h-[520px] glow-bg blur-3xl pointer-events-none"></div>
           <div className="absolute top-[220px] left-[-160px] w-[420px] h-[420px] glow-bg-alt blur-3xl pointer-events-none"></div>
-          <div className="absolute bottom-[-100px] left-[-100px] w-[500px] h-[500px] glow-bg opacity-60 blur-3xl pointer-events-none"></div>
+          <div className="absolute bottom-0 left-[-100px] w-[500px] h-[500px] glow-bg opacity-60 blur-3xl pointer-events-none"></div>
 
           {/* Header with Scroll Progress Bar */}
           <header className="sticky top-0 z-50 bg-[#F8F9FA]/80 backdrop-blur-md border-b border-gray-200/50 transition-shadow">
