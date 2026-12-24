@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mital Andipara | Full-Stack Developer",
-  description: "Portfolio of Mital Andipara, a Full-Stack Developer specializing in MERN stack.",
+  title: "Mital Andipara | Full Stack Developer — Node.js, Express.js, React.js & Next.js",
+  description:
+    "Full Stack Developer with 3 years of professional experience building scalable web applications, REST APIs, payment integrations, real-time notifications, and AI workflows using Node.js, Express.js, React.js, and Next.js.",
 };
 
 export default function RootLayout({
