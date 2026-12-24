@@ -564,27 +564,27 @@ body {
       transparent 70%);
 }
 
-  /* Custom Cursor Trail & Project Hover Label (Desktop mouse only) */
-  @keyframes trailFade {
-    0% {
-      opacity: 0.72;
-      transform: translate(-50%, -50%) scale(1);
-    }
-
-    100% {
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.2);
-    }
+/* Custom Long Fading Dot Trail (Desktop mouse only) */
+@keyframes trailFade {
+  0% {
+    opacity: 0.78;
+    transform: translate(-50%, -50%) scale(1);
   }
 
-  .cursor-trail-dot {
-    position: fixed;
-    border-radius: 9999px;
-    pointer-events: none;
-    z-index: 9997;
-    will-change: transform, opacity;
-    animation: trailFade 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.18);
   }
+}
+
+.cursor-trail-dot {
+  position: fixed;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 9997;
+  will-change: transform, opacity;
+  animation: trailFade 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
 
   .cursor-view-pill {
     position: fixed;

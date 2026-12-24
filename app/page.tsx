@@ -247,7 +247,7 @@ export default function Home() {
   const [activeSection, setActiveSection] = useState("");
   const [heroReady, setHeroReady] = useState(false);
 
-  // Soft dot trail, click ripple & contextual "View ↗" pill (keeps native cursor visible)
+  // Long fading dot trail, click ripple & contextual "View ↗" pill (keeps native cursor visible)
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isFinePointer = window.matchMedia("(pointer: fine)").matches;
@@ -278,7 +278,7 @@ export default function Home() {
       }
 
       const dist = Math.hypot(x - lastX, y - lastY);
-      if (dist >= 14) {
+      if (dist >= 11) {
         lastX = x;
         lastY = y;
         const dot = document.createElement("span");
@@ -291,7 +291,7 @@ export default function Home() {
         dot.style.background = trailColors[colorIdx % trailColors.length];
         colorIdx += 1;
         document.body.appendChild(dot);
-        window.setTimeout(() => dot.remove(), 680);
+        window.setTimeout(() => dot.remove(), 1180);
       }
     };
 
