@@ -358,34 +358,34 @@ export default function Home() {
                       </span>
                     ))}
                   </div>
-                    <h3 className="text-3xl font-bold">
-                      <a
-                        href={project.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 hover:text-blue-600 transition-colors"
-                      >
-                        <span>{project.title}</span>
-                        <span className="text-xl text-gray-400 group-hover:text-blue-600 transition-colors" aria-hidden="true">↗</span>
-                      </a>
-                    </h3>
-                    <p className="text-sm text-gray-500 font-medium">Role: {project.role}</p>
-                    <ul className="text-gray-600 leading-relaxed text-sm space-y-2 list-disc pl-5">
-                      {project.highlights.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                    <div className="pt-2">
-                      <a
-                        href={project.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0F172A] bg-white border border-gray-200 px-4 py-2 rounded-full hover:bg-black hover:text-white hover:border-black transition-all shadow-sm"
-                      >
-                        <span>Visit live site</span>
-                        <span aria-hidden="true">↗</span>
-                      </a>
-                    </div>
+                  <h3 className="text-3xl font-bold">
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 hover:text-blue-600 transition-colors"
+                    >
+                      <span>{project.title}</span>
+                      <span className="text-xl text-gray-400 group-hover:text-blue-600 transition-colors" aria-hidden="true">↗</span>
+                    </a>
+                  </h3>
+                  <p className="text-sm text-gray-500 font-medium">Role: {project.role}</p>
+                  <ul className="text-gray-600 leading-relaxed text-sm space-y-2 list-disc pl-5">
+                    {project.highlights.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                  <div className="pt-2">
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0F172A] bg-white border border-gray-200 px-4 py-2 rounded-full hover:bg-black hover:text-white hover:border-black transition-all shadow-sm"
+                    >
+                      <span>Visit live site</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
                 </div>
 
                 {!project.imageFirst && (
